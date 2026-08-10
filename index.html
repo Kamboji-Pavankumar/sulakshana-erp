@@ -3,107 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sulakshana ERP</title>
-    <!-- App Settings -->
-    <meta name="theme-color" content="#238636">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Sulakshana ERP - V10 Pro</title>
     
-    <!-- Firebase -->
+    <!-- PWA Support -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#238636">
+
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
 
     <style>
         :root {
             --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #c9d1d9; 
-            --primary: #238636; --accent: #58a6ff; --danger: #f85149;
+            --primary: #238636; --accent: #58a6ff; --danger: #f85149; --warning: #d29922;
+            --sheet-bg: #1a4d2e; --panel-bg: #1f4068;
         }
-        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; overflow-x: hidden; }
-        
-        /* Sidebar/Navigation */
-        .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 240px; background: #010409; border-right: 1px solid var(--border); transition: 0.3s; z-index: 2000; }
-        .sidebar-header { padding: 20px; text-align: center; border-bottom: 1px solid var(--border); }
-        .dept-btn { width: 90%; margin: 10px auto; display: block; padding: 12px; border: none; background: transparent; color: var(--text); text-align: left; cursor: pointer; border-radius: 6px; font-weight: bold; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 0; display: flex; }
+
+        /* Sidebar */
+        .sidebar { width: 250px; background: #010409; height: 100vh; position: fixed; border-right: 1px solid var(--border); transition: 0.3s; z-index: 1000; }
+        .sidebar-header { padding: 25px; text-align: center; border-bottom: 1px solid var(--border); }
+        .dept-btn { width: 90%; margin: 12px auto; display: block; padding: 12px; border: none; background: transparent; color: var(--text); text-align: left; cursor: pointer; border-radius: 8px; font-weight: bold; }
         .dept-btn.active { background: var(--primary); color: white; }
-        .dept-btn:hover:not(.active) { background: #21262d; }
 
-        .main-content { margin-left: 240px; padding: 20px; transition: 0.3s; }
+        .main-content { margin-left: 250px; padding: 20px; width: calc(100% - 250px); min-height: 100vh; box-sizing: border-box; }
         
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .sidebar { transform: translateX(-100%); width: 200px; }
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); }
-            .main-content { margin-left: 0; }
-            .menu-toggle { display: block; }
+            .main-content { margin-left: 0; width: 100%; }
         }
 
-        .menu-toggle { position: fixed; bottom: 20px; right: 20px; background: var(--primary); color: white; width: 50px; height: 50px; border-radius: 50%; border: none; font-size: 24px; z-index: 3000; display: none; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
-
-        /* Tables & Inputs */
-        .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 15px; margin-bottom: 20px; overflow-x: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-        table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; min-width: 1400px; }
+        /* Card & Tables */
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 20px; overflow-x: auto; box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+        table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; min-width: 1500px; }
         th, td { border: 1px solid var(--border); padding: 8px; }
+        
+        /* Table Headers */
         th { background: #21262d; color: #8b949e; }
-        input { width: 100%; background: transparent; border: none; color: white; text-align: center; outline: none; padding: 5px; font-size: 12px; }
+        .th-sheet { background: var(--sheet-bg) !important; color: white !important; }
+        .th-panel { background: var(--panel-bg) !important; color: white !important; }
+
+        input { width: 100%; background: transparent; border: none; color: white; text-align: center; outline: none; font-size: 12px; }
         input:focus { background: rgba(255,255,255,0.05); }
 
-        .btn { cursor: pointer; border: none; border-radius: 6px; font-weight: bold; padding: 12px; transition: 0.2s; }
-        .btn-sync { background: var(--primary); color: white; width: 100%; margin-top: 15px; font-size: 16px; }
+        .btn { cursor: pointer; border: none; border-radius: 8px; font-weight: bold; padding: 12px; transition: 0.2s; }
+        .btn-sync { background: var(--primary); color: white; width: 100%; margin-top: 20px; font-size: 16px; }
+        .btn-add { background: var(--accent); color: white; padding: 10px 20px; margin-bottom: 15px; }
         
-        .history-card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--accent); }
-        .locked { opacity: 0.5; cursor: not-allowed; }
+        /* History & Reports */
+        .history-card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 5px solid var(--accent); position: relative; }
+        .h-actions { position: absolute; top: 15px; right: 15px; }
+        .view-area { display: none; margin-top: 15px; background: #010409; padding: 10px; border-radius: 8px; border: 1px solid #333; overflow-x: auto; }
 
         /* Login */
         #loginPage { position: fixed; inset: 0; background: #010409; display: flex; align-items: center; justify-content: center; z-index: 5000; }
-        .login-box { background: var(--card); padding: 40px; border-radius: 12px; border: 1px solid var(--border); text-align: center; width: 320px; }
+        .login-box { background: var(--card); padding: 40px; border-radius: 16px; border: 1px solid var(--border); text-align: center; width: 320px; }
     </style>
 </head>
 <body>
 
-    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
-
     <!-- 1. LOGIN -->
     <div id="loginPage">
         <div class="login-box">
-            <h2 style="color:var(--primary)">Sulakshana ERP</h2>
-            <input type="text" id="user" placeholder="Username" style="border:1px solid var(--border); margin:10px 0; padding:12px; border-radius:5px;">
-            <input type="password" id="pass" placeholder="Password" style="border:1px solid var(--border); margin:10px 0; padding:12px; border-radius:5px;">
-            <button class="btn btn-sync" onclick="handleLogin()">Login</button>
+            <h1 style="color:var(--primary)">Sulakshana ERP</h1>
+            <input type="text" id="user" placeholder="Username" style="border:1px solid var(--border); margin:10px 0; padding:12px; width:100%; box-sizing:border-box;">
+            <input type="password" id="pass" placeholder="Password" style="border:1px solid var(--border); margin:10px 0; padding:12px; width:100%; box-sizing:border-box;">
+            <button class="btn btn-sync" onclick="handleLogin()">LOGIN</button>
             <p id="errMsg" style="color:var(--danger)"></p>
         </div>
     </div>
 
     <!-- 2. SIDEBAR -->
-    <div id="sidebar" class="sidebar">
-        <div class="sidebar-header">
-            <h3 style="color:var(--primary)">ERP Dashboard</h3>
-        </div>
-        <button class="dept-btn active" onclick="switchDept('CNC')">🛠 CNC Department</button>
-        <button class="dept-btn locked" onclick="alert('SCL Department Coming Soon!')">🏭 SCL Department (Soon)</button>
-        <button class="dept-btn locked" onclick="alert('Wait for Updates!')">📦 Inventory</button>
-        <div style="position:absolute; bottom:20px; width:100%; text-align:center;">
-            <button onclick="location.reload()" style="background:var(--danger); color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">Logout</button>
-        </div>
+    <div class="sidebar">
+        <div class="sidebar-header"><h3 style="color:var(--primary)">ERP PRO</h3></div>
+        <button class="dept-btn active">🛠 <span>CNC Department</span></button>
+        <button class="dept-btn" style="opacity:0.5">🏭 <span>SCL (Soon)</span></button>
+        <button onclick="location.reload()" style="position:absolute; bottom:20px; left:25%; background:var(--danger); color:white; border:none; padding:10px; border-radius:8px; cursor:pointer;">LOGOUT</button>
     </div>
 
-    <!-- 3. MAIN CONTENT -->
+    <!-- 3. MAIN -->
     <div class="main-content" id="mainContent" style="display:none;">
-        <h2 id="currentDeptTitle">CNC Department</h2>
-
-        <!-- TABS FOR CNC -->
-        <div style="display:flex; gap:10px; margin-bottom:20px;">
-            <button class="btn" id="tabProd" onclick="showCNCSection('production')" style="background:var(--accent); color:white;">Production Report</button>
-            <button class="btn" id="tabCCL" onclick="showCNCSection('ccl')" style="background:#21262d; color:white;">CCL Utilization</button>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>CNC Department</h2>
+            <div style="background:var(--card); padding:8px 15px; border-radius:8px; border:1px solid var(--border);">
+                <b>Date:</b> <input type="date" id="mainDate" style="width:140px; color:white;">
+            </div>
         </div>
 
-        <!-- SECTION: PRODUCTION -->
-        <div id="cnc_production" class="section">
+        <div style="margin:20px 0; display:flex; gap:10px;">
+            <button class="btn" id="t_prod" onclick="toggleSec('prod')" style="background:var(--accent); color:white;">Production Report</button>
+            <button class="btn" id="t_ccl" onclick="toggleSec('ccl')" style="background:#21262d; color:white;">CCL Utilization</button>
+        </div>
+
+        <!-- PRODUCTION SECTION -->
+        <div id="sec_prod">
             <div class="card">
-                <b>Date:</b> <input type="date" id="prodDate" style="width:auto; border:1px solid var(--border); padding:5px; margin-left:10px;">
                 <table>
                     <thead>
                         <tr>
-                            <th rowspan="2">Process</th><th rowspan="2">Machine</th>
+                            <th rowspan="2">Machine</th>
                             <th colspan="6">1st Shift</th><th colspan="6">2nd Shift</th><th colspan="6">3rd Shift</th>
                             <th>Total SQM</th>
                         </tr>
@@ -114,38 +116,43 @@
                             <th>SUM</th>
                         </tr>
                     </thead>
-                    <tbody id="prodRows"></tbody>
+                    <tbody id="prodTableBody"></tbody>
                 </table>
             </div>
-            <button class="btn btn-sync" onclick="saveProduction()">✅ Sync CNC Production</button>
-            <div id="prodHistory"></div>
+            <input type="hidden" id="edit_id_prod">
+            <button class="btn btn-sync" id="btnSyncProd" onclick="saveProduction()">✅ SYNC PRODUCTION</button>
+            <div id="historyProd"></div>
         </div>
 
-        <!-- SECTION: CCL SHEETS -->
-        <div id="cnc_ccl" class="section" style="display:none;">
-            <button class="btn" onclick="addCCLRow()" style="background:var(--accent); margin-bottom:10px; color:white;">➕ Add Row</button>
+        <!-- CCL SECTION (Exactly as per Screenshot) -->
+        <div id="sec_ccl" style="display:none;">
+            <button class="btn btn-add" onclick="addCCLRow()">➕ Add Row</button>
             <div class="card">
                 <table>
                     <thead>
                         <tr>
-                            <th rowspan="2">Date</th><th rowspan="2">Workorder #</th>
-                            <th colspan="4" style="background:#1a4d2e;">Sheet Details</th>
-                            <th colspan="3" style="background:#1f4068;">Panel Details</th>
-                            <th colspan="2">End Piece</th><th colspan="2">Waste Piece</th>
+                            <th rowspan="2" style="width:100px;">Date</th>
+                            <th rowspan="2" style="width:120px;">Workorder #</th>
+                            <th colspan="4" class="th-sheet">Sheet Details</th>
+                            <th colspan="3" class="th-panel">Panel Details</th>
+                            <th colspan="2">End Piece</th>
+                            <th colspan="2">Waste Piece</th>
                             <th rowspan="2" style="color:var(--accent)">Panel Area</th>
                             <th rowspan="2">Del</th>
                         </tr>
                         <tr>
-                            <th>L</th><th>W</th><th>Qty</th><th>Area</th>
-                            <th>L</th><th>W</th><th>Qty</th>
-                            <th>L</th><th>W</th><th>L</th><th>W</th>
+                            <th class="th-sheet">L</th><th class="th-sheet">W</th><th class="th-sheet">Qty</th><th class="th-sheet">Area</th>
+                            <th class="th-panel">L</th><th class="th-panel">W</th><th class="th-panel">Qty</th>
+                            <th>L</th><th>W</th>
+                            <th>L</th><th>W</th>
                         </tr>
                     </thead>
                     <tbody id="cclTableBody"></tbody>
                 </table>
             </div>
-            <button class="btn btn-sync" onclick="saveCCL()">🚀 Sync CCL Utilization</button>
-            <div id="cclHistory"></div>
+            <input type="hidden" id="edit_id_ccl">
+            <button class="btn btn-sync" id="btnSyncCCL" onclick="saveCCL()" style="background:var(--primary)">🚀 SYNC CCL UTILIZATION</button>
+            <div id="historyCCL"></div>
         </div>
     </div>
 
@@ -162,101 +169,167 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
-        
+        const machineList = ["Cutting", "GIGA", "BT-CNC", "SCHMOLL", "R1", "R2", "VG1", "VG2"];
+
         function handleLogin() {
-            const u = document.getElementById('user').value.trim().toLowerCase();
-            const p = document.getElementById('pass').value.trim();
-            if(u === "admin" && p === "cnc123") {
-                document.getElementById('loginPage').style.display = 'none';
-                document.getElementById('mainContent').style.display = 'block';
+            if(document.getElementById('user').value.trim().toLowerCase()==="admin" && document.getElementById('pass').value.trim()==="cnc123") {
+                document.getElementById('loginPage').style.display='none';
+                document.getElementById('mainContent').style.display='block';
                 initApp();
-            } else { document.getElementById('errMsg').innerText = "Wrong Login!"; }
+            } else alert("Wrong Login!");
         }
 
-        function showCNCSection(sec) {
-            document.getElementById('cnc_production').style.display = sec === 'production' ? 'block' : 'none';
-            document.getElementById('cnc_ccl').style.display = sec === 'ccl' ? 'block' : 'none';
-            document.getElementById('tabProd').style.background = sec === 'production' ? 'var(--accent)' : '#21262d';
-            document.getElementById('tabCCL').style.background = sec === 'ccl' ? 'var(--accent)' : '#21262d';
+        function toggleSec(s) {
+            document.getElementById('sec_prod').style.display = s==='prod'?'block':'none';
+            document.getElementById('sec_ccl').style.display = s==='ccl'?'block':'none';
+            document.getElementById('t_prod').style.background = s==='prod'?'var(--accent)':'#21262d';
+            document.getElementById('t_ccl').style.background = s==='ccl'?'var(--accent)':'#21262d';
         }
 
         function initApp() {
-            const machines = [
-                { p: "Cutting", m: ["Cutting"] }, { p: "Drilling", m: ["GIGA"] },
-                { p: "Routing", m: ["BT-CNC", "SCHMOLL", "R1", "R2"] }, { p: "VG", m: ["VG1", "VG2"] }
-            ];
-            const tbody = document.getElementById('prodRows');
-            document.getElementById('prodDate').value = new Date().toISOString().split('T')[0];
-            let html = "";
-            machines.forEach(g => {
-                g.m.forEach((m, idx) => {
-                    const id = m.replace('-','');
-                    html += `<tr id="row_${id}">`;
-                    if(idx === 0) html += `<td rowspan="${g.m.length}" style="background:rgba(255,255,255,0.05); font-weight:bold">${g.p}</td>`;
-                    html += `<td><b>${m}</b></td>`;
-                    for(let s=1; s<=3; s++) {
-                        html += `<td><input type="text" class="ns${s}"></td><td><input type="text" class="sh${s}"></td><td><input type="text" class="p${s}"></td><td><input type="text" class="t${s}"></td><td><input type="text" class="c${s}"></td><td><input type="text" class="sqm${s}" oninput="calcProd('${id}')"></td>`;
-                    }
-                    html += `<td><b class="ts" style="color:var(--accent)">0.00</b></td></tr>`;
-                });
+            const tbody = document.getElementById('prodTableBody');
+            document.getElementById('mainDate').value = new Date().toISOString().split('T')[0];
+            tbody.innerHTML = "";
+            machineList.forEach(m => {
+                const id = m.replace('-','');
+                tbody.innerHTML += `<tr id="prow_${id}"><td><b>${m}</b></td>${[1,2,3].map(s => `<td><input type="text" class="ns${s}"></td><td><input type="text" class="sh${s}"></td><td><input type="text" class="p${s}"></td><td><input type="text" class="t${s}"></td><td><input type="text" class="c${s}"></td><td><input type="text" class="sqm${s}" oninput="calcP('${id}')"></td>`).join('')}<td><b class="ts" style="color:var(--accent)">0.00</b></td></tr>`;
             });
-            tbody.innerHTML = html;
-            addCCLRow(); loadHistory();
+            addCCLRow();
+            fetchHistory();
         }
 
-        function calcProd(id) {
-            const row = document.getElementById(`row_${id}`);
-            const s1 = parseFloat(row.querySelector('.sqm1').value) || 0;
-            const s2 = parseFloat(row.querySelector('.sqm2').value) || 0;
-            const s3 = parseFloat(row.querySelector('.sqm3').value) || 0;
-            row.querySelector('.ts').innerText = (s1 + s2 + s3).toFixed(2);
+        function calcP(id) {
+            const row = document.getElementById('prow_'+id);
+            const total = (parseFloat(row.querySelector('.sqm1').value)||0) + (parseFloat(row.querySelector('.sqm2').value)||0) + (parseFloat(row.querySelector('.sqm3').value)||0);
+            row.querySelector('.ts').innerText = total.toFixed(2);
         }
 
         function addCCLRow() {
             const tr = document.createElement('tr'); tr.className = "ccl-row";
-            tr.innerHTML = `<td><input type="date" class="c_date" value="${new Date().toISOString().split('T')[0]}"></td><td><input type="text" class="c_wo" placeholder="WO#"></td><td><input type="number" class="c_sl" oninput="calcCCLRow(this)" placeholder="L"></td><td><input type="number" class="c_sw" oninput="calcCCLRow(this)" placeholder="W"></td><td><input type="number" class="c_sq" oninput="calcCCLRow(this)" placeholder="Qty"></td><td><b class="c_sa">0.00</b></td><td><input type="number" class="c_pl" oninput="calcCCLRow(this)" placeholder="L"></td><td><input type="number" class="c_pw" oninput="calcCCLRow(this)" placeholder="W"></td><td><input type="number" class="c_pq" oninput="calcCCLRow(this)" placeholder="Qty"></td><td><input type="number" class="c_el"></td><td><input type="number" class="c_ew"></td><td><input type="number" class="c_wl"></td><td><input type="number" class="c_ww"></td><td><b class="c_pa" style="color:var(--accent)">0.000</b></td><td><button onclick="this.closest('tr').remove()" style="color:red; background:none; border:none; cursor:pointer;">✖</button></td>`;
+            tr.innerHTML = `
+                <td><input type="date" class="c_date" value="${document.getElementById('mainDate').value}"></td>
+                <td><input type="text" class="c_wo" placeholder="WO#"></td>
+                <td><input type="number" class="c_sl" oninput="calcC(this)"></td><td><input type="number" class="c_sw" oninput="calcC(this)"></td><td><input type="number" class="c_sq" oninput="calcC(this)"></td><td><b class="c_sa">0.00</b></td>
+                <td><input type="number" class="c_pl" oninput="calcC(this)"></td><td><input type="number" class="c_pw" oninput="calcC(this)"></td><td><input type="number" class="c_pq" oninput="calcC(this)"></td>
+                <td><input type="number" class="c_el"></td><td><input type="number" class="c_ew"></td>
+                <td><input type="number" class="c_wl"></td><td><input type="number" class="c_ww"></td>
+                <td><b class="c_pa" style="color:var(--accent)">0.000</b></td>
+                <td><button onclick="this.closest('tr').remove()" style="color:red; background:none; border:none; cursor:pointer; font-size:16px;">✖</button></td>
+            `;
             document.getElementById('cclTableBody').appendChild(tr);
         }
 
-        function calcCCLRow(el) {
-            const row = el.closest('tr');
-            const sl = parseFloat(row.querySelector('.c_sl').value) || 0;
-            const sw = parseFloat(row.querySelector('.c_sw').value) || 0;
-            const sq = parseFloat(row.querySelector('.c_sq').value) || 0;
-            row.querySelector('.c_sa').innerText = (sl * sw / 1000000 * sq).toFixed(2);
-            const pl = parseFloat(row.querySelector('.c_pl').value) || 0;
-            const pw = parseFloat(row.querySelector('.c_pw').value) || 0;
-            const pq = parseFloat(row.querySelector('.c_pq').value) || 0;
-            row.querySelector('.c_pa').innerText = (pl * pw / 1000000 * pq).toFixed(3);
+        function calcC(el) {
+            const r = el.closest('tr');
+            const sa = (r.querySelector('.c_sl').value * r.querySelector('.c_sw').value / 1000000 * r.querySelector('.c_sq').value) || 0;
+            const pa = (r.querySelector('.c_pl').value * r.querySelector('.c_pw').value / 1000000 * r.querySelector('.c_pq').value) || 0;
+            r.querySelector('.c_sa').innerText = sa.toFixed(2);
+            r.querySelector('.c_pa').innerText = pa.toFixed(3);
         }
 
+        // --- SAVE PRODUCTION ---
         function saveProduction() {
-            const date = document.getElementById('prodDate').value;
+            const date = document.getElementById('mainDate').value;
+            const eid = document.getElementById('edit_id_prod').value;
             const rows = [];
-            document.querySelectorAll('#prodRows tr').forEach(row => {
-                const ts = parseFloat(row.querySelector('.ts').innerText);
-                if(ts > 0) rows.push({ m: row.cells[1].innerText, ts: ts.toFixed(2) });
+            machineList.forEach(m => {
+                const r = document.getElementById('prow_'+m.replace('-',''));
+                const ts = parseFloat(r.querySelector('.ts').innerText);
+                if(ts > 0) {
+                    rows.push({
+                        m, ts: ts.toFixed(2),
+                        s1: { ns:r.querySelector('.ns1').value, sh:r.querySelector('.sh1').value, p:r.querySelector('.p1').value, t:r.querySelector('.t1').value, c:r.querySelector('.c1').value, sqm:r.querySelector('.sqm1').value },
+                        s2: { ns:r.querySelector('.ns2').value, sh:r.querySelector('.sh2').value, p:r.querySelector('.p2').value, t:r.querySelector('.t2').value, c:r.querySelector('.c2').value, sqm:r.querySelector('.sqm2').value },
+                        s3: { ns:r.querySelector('.ns3').value, sh:r.querySelector('.sh3').value, p:r.querySelector('.p3').value, t:r.querySelector('.t3').value, c:r.querySelector('.c3').value, sqm:r.querySelector('.sqm3').value }
+                    });
+                }
             });
-            db.ref('CNC/Production').push({ date, rows, timestamp: Date.now() }).then(() => { alert("Saved!"); });
+            const ref = eid ? db.ref('Sulakshana/Production/'+eid) : db.ref('Sulakshana/Production').push();
+            ref.set({ date, rows, timestamp: Date.now() }).then(() => { alert("Production Synced!"); location.reload(); });
         }
 
+        // --- SAVE CCL ---
         function saveCCL() {
+            const eid = document.getElementById('edit_id_ccl').value;
             const rows = document.querySelectorAll('.ccl-row');
             rows.forEach(r => {
                 const wo = r.querySelector('.c_wo').value;
-                if(wo && parseFloat(r.querySelector('.c_pa').innerText) > 0) {
-                    db.ref('CNC/CCL').push({ date: r.querySelector('.c_date').value, wo, pa: r.querySelector('.c_pa').innerText, timestamp: Date.now() });
+                const pa = r.querySelector('.c_pa').innerText;
+                if(wo && pa > 0) {
+                    const data = {
+                        date: r.querySelector('.c_date').value, wo,
+                        sl: r.querySelector('.c_sl').value, sw: r.querySelector('.c_sw').value, sq: r.querySelector('.c_sq').value, sa: r.querySelector('.c_sa').innerText,
+                        pl: r.querySelector('.c_pl').value, pw: r.querySelector('.c_pw').value, pq: r.querySelector('.c_pq').value, pa,
+                        el: r.querySelector('.c_el').value, ew: r.querySelector('.c_ew').value,
+                        wl: r.querySelector('.c_wl').value, ww: r.querySelector('.c_ww').value,
+                        timestamp: Date.now()
+                    };
+                    const ref = eid ? db.ref('Sulakshana/CCL/'+eid) : db.ref('Sulakshana/CCL').push();
+                    ref.set(data);
                 }
             });
-            alert("Synced!");
+            alert("CCL Utilization Synced!"); location.reload();
         }
 
-        function loadHistory() {
-            db.ref('CNC/Production').limitToLast(10).on('value', s => {
-                const d = document.getElementById('prodHistory'); d.innerHTML = "<h4>History</h4>";
+        function fetchHistory() {
+            db.ref('Sulakshana/Production').orderByChild('timestamp').limitToLast(20).on('value', s => {
+                const div = document.getElementById('historyProd');
+                div.innerHTML = "<h3>Production History</h3>";
                 const v = s.val(); if(!v) return;
-                Object.values(v).reverse().forEach(x => d.innerHTML += `<div class="history-card"><b>${x.date}</b>: ${x.rows.map(i => i.m).join(', ')}</div>`);
+                Object.keys(v).reverse().forEach(id => {
+                    const rec = v[id];
+                    let table = `<table style='min-width:100%'><tr><th>Machine</th><th>S1 SQM</th><th>S2 SQM</th><th>S3 SQM</th><th>Total</th></tr>`;
+                    rec.rows.forEach(r => table += `<tr><td>${r.m}</td><td>${r.s1.sqm||0}</td><td>${r.s2.sqm||0}</td><td>${r.s3.sqm||0}</td><td style='color:var(--accent)'>${r.ts}</td></tr>`);
+                    table += `</table>`;
+                    div.innerHTML += `<div class="history-card"><div class="h-actions"><button class="btn-sm" style="background:var(--accent)" onclick="tglH('${id}')">VIEW</button><button class="btn-sm" style="background:var(--warning)" onclick="eP('${id}')">EDIT</button><button class="btn-sm" style="background:var(--danger)" onclick="dR('Sulakshana/Production','${id}')">DEL</button></div><b>📅 ${rec.date}</b><div id="v_${id}" class="view-area">${table}</div></div>`;
+                });
+            });
+            db.ref('Sulakshana/CCL').orderByChild('timestamp').limitToLast(20).on('value', s => {
+                const div = document.getElementById('historyCCL');
+                div.innerHTML = "<h3>CCL Utilization History</h3>";
+                const v = s.val(); if(!v) return;
+                Object.keys(v).reverse().forEach(id => {
+                    const r = v[id];
+                    div.innerHTML += `<div class="history-card"><div class="h-actions"><button class="btn-sm" style="background:var(--warning)" onclick="eC('${id}')">EDIT</button><button class="btn-sm" style="background:var(--danger)" onclick="dR('Sulakshana/CCL','${id}')">DEL</button></div><b>📦 WO: ${r.wo}</b> (${r.date})<br><small>Panel: ${r.pa} SQM | Sheet: ${r.sa} SQM<br>End: ${r.el}x${r.ew} | Waste: ${r.wl}x${r.ww}</small></div>`;
+                });
+            });
+        }
+
+        function tglH(id) { const el=document.getElementById('v_'+id); el.style.display=el.style.display==='block'?'none':'block'; }
+        function dR(p, id) { if(confirm("Delete Record?")) db.ref(p+'/'+id).remove(); }
+
+        function eP(id) {
+            db.ref('Sulakshana/Production/'+id).once('value', s => {
+                const rec = s.val(); document.getElementById('mainDate').value = rec.date; document.getElementById('edit_id_prod').value = id;
+                document.getElementById('btnSyncProd').innerText = "🔄 UPDATE PRODUCTION";
+                rec.rows.forEach(r => {
+                    const rowId = r.m.replace('-',''); const row = document.getElementById('prow_'+rowId);
+                    if(row) {
+                        [1,2,3].forEach(n => {
+                            const shift = 's'+n;
+                            row.querySelector('.ns'+n).value = r[shift].ns; row.querySelector('.sh'+n).value = r[shift].sh;
+                            row.querySelector('.p'+n).value = r[shift].p; row.querySelector('.t'+n).value = r[shift].t;
+                            row.querySelector('.c'+n).value = r[shift].c; row.querySelector('.sqm'+n).value = r[shift].sqm;
+                        });
+                        calcP(rowId);
+                    }
+                });
+                toggleSec('prod'); window.scrollTo(0,0);
+            });
+        }
+
+        function eC(id) {
+            db.ref('Sulakshana/CCL/'+id).once('value', s => {
+                const v = s.val(); toggleSec('ccl');
+                document.getElementById('edit_id_ccl').value = id;
+                document.getElementById('btnSyncCCL').innerText = "🔄 UPDATE CCL";
+                const r = document.querySelector('.ccl-row');
+                r.querySelector('.c_date').value = v.date; r.querySelector('.c_wo').value = v.wo;
+                r.querySelector('.c_sl').value = v.sl; r.querySelector('.c_sw').value = v.sw; r.querySelector('.c_sq').value = v.sq;
+                r.querySelector('.c_pl').value = v.pl; r.querySelector('.c_pw').value = v.pw; r.querySelector('.c_pq').value = v.pq;
+                r.querySelector('.c_el').value = v.el; r.querySelector('.c_ew').value = v.ew;
+                r.querySelector('.c_wl').value = v.wl; r.querySelector('.c_ww').value = v.ww;
+                calcC(r.querySelector('.c_sl')); window.scrollTo(0,0);
             });
         }
     </script>
